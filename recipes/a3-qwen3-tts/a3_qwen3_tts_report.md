@@ -55,13 +55,11 @@ C40 的 RTF P95 低于 1，首包 P95 仍超过 800 ms。
 
 模型为 `Qwen/Qwen3-TTS-12Hz-1.7B-Base`。每条请求使用同一段 36 字中文、3.48 秒参考音频及参考文本，通过流式接口返回 24 kHz 单声道 PCM。
 
-Talker 和 Code2Wav 共用一个 NPU 设备。四个 API 进程共享同一套引擎，固定分块序列为 `[2,6,8]`。
+Talker 和 Code2Wav 共用一个 NPU 芯片。四个 API 进程共享同一套引擎，固定分块序列为 `[2,6,8]`。
 
 两轮 C64 预热后，每个并发档测三轮。首包是客户端收到第一段音频的等待时间。RTF 是端到端请求耗时除以输出音频时长。典型档位表按合并请求计算 P95。
 
 零缓冲连续按收到首段音频后立即起播计算。后续音频到达时只要出现欠载，该请求就记为未通过。
-
-设备为 A3 的 5 号芯片，属于物理卡 2。采样未发现同芯片有其他任务。
 
 ## 4. 启动参数
 
@@ -69,10 +67,9 @@ Talker 和 Code2Wav 共用一个 NPU 设备。四个 API 进程共享同一套�
 
 将已校验的 Omni main 源码放在 `src/`，使服务优先加载该版本。
 
-将下方配置保存为 `deploy.yaml`。初始化 CANN 环境后，在该文件所在目录运行启动命令。
+将下方配置保存为 `deploy.yaml`。初始化 CANN 环境后，用 `ASCEND_RT_VISIBLE_DEVICES` 指定分配的 NPU，再运行启动命令。
 
 ```bash
-export ASCEND_RT_VISIBLE_DEVICES=5
 export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 
 vllm serve Qwen/Qwen3-TTS-12Hz-1.7B-Base \

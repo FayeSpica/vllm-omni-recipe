@@ -61,17 +61,15 @@ Talker 和 Code2Wav 共用一个 NPU 设备。四个 API 进程共享同一套�
 
 零缓冲连续按收到首段音频后立即起播计算。后续音频到达时只要出现欠载，该请求就记为未通过。
 
-设备为 A2 的 5 号卡，与另一进程共享。另一进程的采样显存为 1181 MiB。
+A2 测试与另一进程共用 NPU。
 
 ## 4. 启动参数
 
 镜像为 `quay.nju.edu.cn/ascend/vllm-omni:v0.34.0`，CANN 版本为 9.3.0。实测使用模型快照 `fd4b254389122332181a7c3db7f27e918eec64e3`。
 
-将下方配置保存为 `deploy.yaml`。初始化 CANN 环境后，在该文件所在目录运行启动命令。
+将下方配置保存为 `deploy.yaml`。初始化 CANN 环境后，用 `ASCEND_RT_VISIBLE_DEVICES` 指定分配的 NPU，再运行启动命令。
 
 ```bash
-export ASCEND_RT_VISIBLE_DEVICES=5
-
 vllm serve Qwen/Qwen3-TTS-12Hz-1.7B-Base \
 	--omni \
 	--api-server-count 4 \
